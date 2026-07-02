@@ -1,0 +1,103 @@
+# ============================================
+# PocketLLM — Benchmark Configuration
+# ============================================
+
+# General inference parameters
+inference:
+  max_tokens: 200
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 40
+  repeat_penalty: 1.1
+  context_size: 2048
+
+# Benchmark harness settings
+benchmark:
+  # Number of warmup tokens before measurement starts
+  warmup_tokens: 20
+  # Number of tokens to generate per benchmark run
+  gen_tokens: 200
+  # Rolling window size for tok/s calculation (seconds)
+  rolling_window_sec: 5
+  # Number of repeated runs per configuration
+  num_runs: 3
+  # Cool-down between runs (seconds)
+  cooldown_sec: 30
+  # Measurement interval (seconds)
+  measurement_interval_sec: 1
+
+# Evaluation prompts (fixed pool for reproducibility)
+prompts:
+  - "Write a short poem about the ocean."
+  - "Explain quantum computing to a five-year-old."
+  - "What are the main differences between Python and JavaScript?"
+  - "Describe the process of photosynthesis step by step."
+  - "Write a haiku about artificial intelligence."
+  - "Explain why the sky is blue in simple terms."
+  - "What is the theory of relativity?"
+  - "Describe the water cycle in nature."
+  - "Write a short story about a robot learning to paint."
+  - "Explain how a neural network learns."
+
+# Sustained workload test (Phase 5)
+sustained_workload:
+  duration_sec: 300         # 5-minute sustained test
+  log_interval_sec: 1       # Log metrics every second
+  prompt_pool_size: 50      # Number of different prompts to cycle through
+
+# Speculative decoding sweep (Phase 4)
+speculative_decoding:
+  k_values: [3, 4, 5, 7, 10]
+  default_k: 5
+  num_eval_prompts: 50      # Prompts for quality verification
+
+# Ablation configurations (Phase 6)
+ablation_configs:
+  - name: "FP16-CPU"
+    quantization: "F16"
+    device: "cpu"
+    spec_decode: false
+    description: "Pure baseline"
+
+  - name: "FP16-GPU"
+    quantization: "F16"
+    device: "gpu"
+    spec_decode: false
+    description: "GPU contribution alone"
+
+  - name: "Q4-CPU"
+    quantization: "Q4_K_M"
+    device: "cpu"
+    spec_decode: false
+    description: "Quantization contribution alone"
+
+  - name: "Q4-GPU"
+    quantization: "Q4_K_M"
+    device: "gpu"
+    spec_decode: false
+    description: "Quantization × GPU interaction"
+
+  - name: "Q4-GPU-SpecDec"
+    quantization: "Q4_K_M"
+    device: "gpu"
+    spec_decode: true
+    spec_k: 5
+    description: "Full system"
+
+  - name: "Q4-GPU-SpecDec-NPU"
+    quantization: "Q4_K_M"
+    device: "npu"
+    spec_decode: true
+    spec_k: 5
+    description: "Frontier (if available)"
+
+# Evaluation targets (from playbook)
+targets:
+  decode_toks_per_sec_ratio: 1.6    # ≥ 1.6× FP16 baseline
+  ttft_ms: 400                       # ≤ 400ms for 128-token prompt
+  energy_efficiency_ratio: 1.8       # ≥ 1.8× more efficient than FP16
+  peak_ram_mb: 1500                  # ≤ 1.5 GB for full pipeline
+  sustained_ratio: 0.7               # ≥ 70% of cold-start tok/s
+  ppl_delta: 0.3                     # ΔPPL < 0.3
+  acceptance_rate_min: 0.60          # 60-75% at K=5
+  acceptance_rate_max: 0.75

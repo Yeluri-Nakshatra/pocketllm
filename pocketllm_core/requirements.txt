@@ -1,0 +1,25 @@
+# ============================================
+# PocketLLM — Python Dependencies
+# ============================================
+
+# Inference engine (llama.cpp Python bindings)
+llama-cpp-python>=0.3.0
+
+# HuggingFace ecosystem (model download, tokenizers, datasets)
+huggingface-hub>=0.23.0
+transformers>=4.40.0
+datasets>=2.19.0
+
+# System monitoring & benchmarking
+psutil>=5.9.0
+
+# Data analysis & visualization
+matplotlib>=3.8.0
+pandas>=2.2.0
+numpy>=1.26.0
+seaborn>=0.13.0
+
+# Utilities
+pyyaml>=6.0.0
+tqdm>=4.66.0
+tabulate>=0.9.0

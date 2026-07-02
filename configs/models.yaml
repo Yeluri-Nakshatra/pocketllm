@@ -1,0 +1,53 @@
+# ============================================
+# PocketLLM — Model Configuration
+# ============================================
+# Two models: a larger "target" and a tiny "draft" for speculative decoding.
+
+target_model:
+  name: "Qwen2.5-0.5B-Instruct"
+  description: "High-quality sub-1B model optimized for instruction following"
+  hf_repo: "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
+  gguf_file: "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+  gguf_fp16_file: "qwen2.5-0.5b-instruct-fp16.gguf"
+  params: "500M"
+  context_length: 4096
+  license: "Apache-2.0"
+
+draft_model:
+  name: "SmolLM2-135M-Instruct"
+  description: "Tiny model for speculative decoding draft generation"
+  hf_repo: "bartowski/SmolLM2-135M-Instruct-GGUF"
+  gguf_file: "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+  gguf_fp16_file: "SmolLM2-135M-Instruct-f16.gguf"
+  params: "135M"
+  context_length: 2048
+  license: "Apache-2.0"
+
+fallback_target:
+  name: "SmolLM2-360M-Instruct"
+  description: "Fallback if Qwen2.5-0.5B is too large for device"
+  hf_repo: "bartowski/SmolLM2-360M-Instruct-GGUF"
+  gguf_file: "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+  params: "360M"
+  context_length: 2048
+  license: "Apache-2.0"
+
+# Quantization settings
+quantization:
+  method: "AWQ"
+  bits: 4
+  group_size: 128
+  format: "GGUF"
+  variants:
+    - "Q4_K_M"   # Recommended: best quality/size balance
+    - "Q4_K_S"   # Smaller, slightly lower quality
+    - "Q8_0"     # Higher quality, larger size
+    - "F16"      # Full precision baseline
+
+# Local paths (relative to project root)
+paths:
+  models_dir: "models"
+  target_model_path: "models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+  target_fp16_path: "models/qwen2.5-0.5b-instruct-fp16.gguf"
+  draft_model_path: "models/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+  draft_fp16_path: "models/SmolLM2-135M-Instruct-f16.gguf"
